@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sawaari showroom</title>
+<meta name="claude:search" content="A used-car showroom website prototype with prices in rupees lakh. A full-screen stage where each drawn car rolls in from the side, a giant model name sits behind it and diagonal stripes change colour to match the car, with a spec card underneath. Visitors swipe or use arrows to move between 12 cars, open a detail view with an EMI estimate and book a test drive with an on-page form. Bold studio look in grey, cobalt and orange.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b0d12);--ink:light-dark(#111318,#eef0f6);--mut:light-dark(#5a6176,#9ea6b8);
+--line:light-dark(#e2e5ed,#252a38);--card:light-dark(#ffffff,#141821);--soft:light-dark(#f2f4f9,#1a1e29);
+--blue:light-dark(#2340e8,#1f37cc);--blueT:light-dark(#2340e8,#9aa9ff);--tint:light-dark(#eaeeff,#121936);
+--org:#ff5a1f;--orgT:light-dark(#c2410c,#ff8a5c);--ok:light-dark(#0a7a4a,#46d398);--okInk:light-dark(#ffffff,#05200f);--bad:light-dark(#c01c28,#ff8790);
+--sh:0 1px 2px rgb(10 20 60/.06),0 14px 32px -16px rgb(10 20 60/.3);--r:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Archivo Black",Impact,"Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,3.6vw,44px)}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+svg{display:block}
+fieldset{border:0;margin:0;padding:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,84px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mut{color:var(--mut)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:800;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn.org{background:var(--org);color:#170d07}
+.btn.dark{background:#0e0f12;color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.wide{width:100%}
+.fine{font-size:13px;color:var(--mut);margin-top:10px}
+
+/* ---------- showroom stage ---------- */
+.stage{position:relative;height:clamp(580px,88vh,820px);height:clamp(580px,88svh,820px);overflow:hidden;container-type:inline-size;container-name:stage;background:#eeeff1;color:#0e0f12;color-scheme:light;--acc:#d6322b;--specH:150px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage:focus-visible{outline-offset:-5px}
+.bg{position:absolute;inset:0;width:100%;height:100%}
+.acc{fill:var(--acc);transition:fill .7s}
+#t1,#t2{font-family:"Archivo Black",Impact,"Arial Black",sans-serif;text-anchor:middle;letter-spacing:-.01em}
+.cars{position:absolute;inset:0}
+.slot{position:absolute;left:50%;bottom:calc(var(--specH) + 28px);width:min(880px,58cqw);padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 100%;transform:translateX(calc(-50% + var(--o,0)*52cqw)) scale(var(--s,1));transition:transform .95s cubic-bezier(.2,.75,.2,1),opacity .6s;opacity:0;z-index:1;-webkit-tap-highlight-color:transparent}
+.slot .car{width:100%;height:auto;transform:scaleX(-1)}
+.slot[data-o="0"]{--o:0;--s:1;opacity:1;z-index:3;cursor:default}
+.slot[data-o="1"]{--o:1;--s:.5;opacity:.95;z-index:2}
+.slot[data-o="-1"]{--o:-1;--s:.5;opacity:.95;z-index:2}
+.slot[data-o="2"]{--o:2;--s:.4}
+.slot[data-o="-2"]{--o:-2;--s:.4}
+.slot .wh{transform:rotate(calc(var(--r,0)*1deg));transition:transform .95s cubic-bezier(.2,.75,.2,1)}
+.tb{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;align-items:center;gap:14px;padding:16px max(4vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:400 21px/1 "Archivo Black",Impact,sans-serif;text-decoration:none;color:#0e0f12}
+.logo svg{width:36px;height:36px}
+.tb nav{display:flex;gap:2px;margin-left:12px}
+.tb nav a{padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:700;color:#3b3f49;transition:background .2s}
+.tb nav a:hover{background:rgb(0 0 0/.07)}
+.sp{flex:1}
+.tb .btn{min-height:44px;padding:0 20px}
+@media(max-width:640px){.tb nav{display:none}.logo{font-size:18px}.logo svg{width:32px;height:32px}.tb .btn{padding:0 16px;font-size:14px}}
+.arr{position:absolute;z-index:5;top:calc(50% - 6px);width:52px;height:52px;border-radius:50%;border:0;background:var(--org);color:#170d07;display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 24px -10px rgb(255 90 31/.8);transition:transform .15s,box-shadow .2s}
+.arr:hover{box-shadow:0 14px 28px -8px rgb(255 90 31/.95)}
+.arr:active{transform:scale(.9)}
+.arr .i{width:22px;height:22px;stroke-width:2.4}
+.arr.p{left:max(3vw,10px)}.arr.p .i{transform:scaleX(-1)}
+.arr.n{right:max(3vw,10px)}
+@container stage (max-width:760px){.slot{width:80cqw}.arr{top:auto;bottom:calc(var(--specH) + 28px + 10cqw)}}
+@media(max-width:760px){.stage{height:clamp(660px,94vh,780px);height:clamp(660px,94svh,780px)}}
+@container stage (max-width:640px){.arr{width:46px;height:46px}}
+.spec{position:absolute;z-index:6;left:max(3vw,12px);right:max(3vw,12px);bottom:16px;max-width:1320px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,3.4fr) auto;gap:16px 26px;align-items:center;padding:18px 22px;border-radius:24px;background:#fff;box-shadow:0 26px 54px -24px rgb(10 14 40/.5)}
+.cnt{font-size:13px;font-weight:800;color:#6a6f7c}
+.sname{font:400 20px/1.15 "Archivo Black",Impact,sans-serif;margin-top:2px}
+.svar{font-size:14px;color:#5a6176;min-height:1.4em}
+.sprice{font:400 26px/1.1 "Archivo Black",Impact,sans-serif;color:#0e0f12;margin-top:6px}
+.sprice small{display:block;font:700 13px/1.2 Manrope,sans-serif;color:#5a6176;margin-top:4px}
+.sg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0}
+.sg div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center}
+.sg .i{grid-row:span 2;width:22px;height:22px;color:#0e0f12}
+.sg dt{font-size:12px;color:#6a6f7c;font-weight:700;line-height:1.2}
+.sg dd{margin:0;font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap}
+.vb{min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#0e0f12;color:#fff;font-weight:800;cursor:pointer;white-space:nowrap;transition:transform .15s}
+.vb:active{transform:scale(.97)}
+@container stage (max-width:1180px){
+ .sg dd{white-space:normal}
+ .spec{grid-template-columns:minmax(0,1fr) auto;padding:14px 14px 12px;gap:8px 12px;border-radius:20px}
+ .spec .sh{grid-column:1}.spec .vb{grid-column:2;grid-row:1;align-self:end}
+ .sg{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding-top:10px;border-top:1px solid #e6e8ee}
+ .sname{font-size:19px}.sprice{font-size:23px;margin-top:4px}
+}
+@container stage (max-width:420px){.sname{font-size:18px}.sg dd{font-size:13px}.vb{padding:0 16px}}
+
+/* ---------- lineup ---------- */
+.lhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:26px}
+.note{margin-top:10px;font-size:14px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.chip:hover{border-color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr));gap:18px}
+.lc{position:relative;display:grid;grid-template-rows:auto 1fr;padding:0;text-align:left;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden;cursor:pointer;transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s;animation:rise .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*35ms)}
+.lc:hover{transform:translateY(-4px);box-shadow:var(--sh)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.lcs{display:grid;place-items:end center;aspect-ratio:16/10;padding:12% 6% 4%;background:linear-gradient(115deg,transparent 42%,var(--a) 42% 58%,#25272c 58% 63%,transparent 63%),#eceef1;color-scheme:light}
+.lcs .car{width:100%;height:auto;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.lc:hover .lcs .car{transform:translateX(8px)}
+.lc:hover .lcs .wh{transform:rotate(200deg)}
+.wh{transform-box:fill-box;transform-origin:center;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.lcb{display:grid;gap:2px;padding:14px 16px 16px}
+.lcb b{font-size:17px;line-height:1.3}
+.lcb span{font-size:14px;color:var(--mut)}
+.lcb .pr{font:400 20px/1.1 "Archivo Black",Impact,sans-serif;color:var(--ink);margin-top:8px}
+.lcb .cy{display:flex;align-items:center;gap:5px;font-weight:700;color:var(--ink);font-size:14px}
+.lcb .cy .i{width:16px;height:16px;color:var(--orgT)}
+.why{background:var(--tint)}
+.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:28px}
+.wi{padding:24px;background:var(--card);border-radius:var(--r)}
+.wi .ic{width:52px;height:52px;border-radius:16px;background:var(--blue);color:#fff;display:grid;place-items:center;margin-bottom:16px}
+.wi .ic .i{width:26px;height:26px;stroke-width:1.8}
+.wi h3{font-size:19px;margin-bottom:8px}
+.wi p{color:var(--mut)}
+@media(max-width:760px){.wgrid{grid-template-columns:minmax(0,1fr)}}
+.foot{background:#0e0f12;color:#e8eaf2;padding-block:40px}
+.foot .logo{color:#fff}
+.foot p{margin-top:12px;color:#aab0c2;max-width:60ch}
+
+/* ---------- detail dialog ---------- */
+dialog{width:min(1080px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:24px;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain;box-shadow:0 40px 90px -20px rgb(0 0 0/.55)}
+dialog::backdrop{background:rgb(6 10 30/.6)}
+dialog[open]{animation:pop .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(26px) scale(.98)}}
+html:has(dialog[open]){overflow:hidden}
+.dtop{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px;background:var(--bg);border-bottom:1px solid var(--line)}
+.dtop h2{font-size:clamp(22px,2.6vw,30px)}
+.dtop p{font-weight:700;color:var(--mut);font-size:14px;margin-bottom:4px}
+.x{width:44px;height:44px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;padding:24px}
+.dstage{display:grid;place-items:end center;aspect-ratio:16/9;padding:7% 7% 3%;border-radius:var(--r);background:linear-gradient(115deg,transparent 40%,var(--a) 40% 57%,#25272c 57% 62%,transparent 62%),#eceef1;color-scheme:light}
+.dstage .car{width:100%;height:auto}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:18px 0 22px}
+.facts div{background:var(--card);padding:12px 14px}
+.facts dt{font-size:13px;color:var(--mut);font-weight:700}
+.facts dd{margin:2px 0 0;font-weight:800}
+.feats{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.feats li{display:flex;gap:8px;align-items:flex-start}
+.feats .i{color:var(--ok);margin-top:3px}
+.sell{margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--soft);display:grid;gap:2px;font-size:15px}
+.pbox{padding:20px;border-radius:var(--r);background:var(--tint)}
+.big{font:400 clamp(30px,3.6vw,40px)/1.05 "Archivo Black",Impact,sans-serif;margin:4px 0 6px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:16px;font-weight:700;font-size:14px}
+.row output{color:var(--blueT);font-weight:800}
+input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.seg label{position:relative;display:flex}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{width:100%;display:flex;justify-content:center;align-items:center;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg input:focus-visible+span{outline:3px solid var(--org);outline-offset:2px}
+.emiv{margin-top:16px;font-size:15px}
+.emiv b{font:400 26px/1 "Archivo Black",Impact,sans-serif;color:var(--blueT)}
+.bbox{margin-top:16px;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.bbox h3{font-size:20px;margin-bottom:14px}
+.fld{display:grid;gap:6px;margin-bottom:14px}
+.fld>label,.where legend{font-weight:700;font-size:14px}
+.fld input,.fld select,.fld textarea{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;transition:border-color .2s,box-shadow .2s}
+.fld textarea{resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 22%,transparent)}
+.fld.bad input,.fld.bad select{border-color:var(--bad)}
+.err{color:var(--bad);font-size:13px;font-weight:700}
+.err:empty{display:none}
+.ph{display:flex}
+.ph span{display:grid;place-items:center;padding:0 12px;border:1.5px solid var(--line);border-right:0;border-radius:12px 0 0 12px;background:var(--soft);font-weight:700}
+.ph input{border-radius:0 12px 12px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.where{display:grid;gap:8px;margin-bottom:14px}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0;inset:0;margin:0}
+.opt span{display:grid;gap:1px;padding:12px 14px 12px 44px;border:1.5px solid var(--line);border-radius:12px;transition:border-color .2s,background .2s}
+.opt span::before{content:"";position:absolute;left:14px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:2px solid var(--mut)}
+.opt input:checked+span{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,transparent)}
+.opt input:checked+span::before{border:6px solid var(--blue)}
+.opt input:focus-visible+span{outline:3px solid var(--org);outline-offset:2px}
+.opt small{color:var(--mut);font-size:13px}
+.done{text-align:center;padding:10px 4px}
+.okc{width:64px;height:64px;border-radius:50%;background:var(--ok);color:var(--okInk);display:grid;place-items:center;margin:0 auto 14px;animation:pop .45s cubic-bezier(.2,.8,.2,1.4)}
+.okc .i{width:32px;height:32px;stroke-width:2.6}
+.done h3{font-size:22px;margin-bottom:8px}
+.ref{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:10px;background:var(--soft);font-weight:800;letter-spacing:.04em}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+@media(max-width:820px){
+ dialog{width:100%;height:100%;max-height:100dvh;margin:0;border-radius:0}
+ .dtop{padding:12px 16px}
+ .dgrid{grid-template-columns:minmax(0,1fr);padding:16px;gap:18px}
+ .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .feats{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:400px){.two,.row2{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,20px);opacity:0;transition:opacity .25s,transform .25s;background:#0e0f12;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+ <defs>
+  <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4d8ec"/><stop offset=".55" stop-color="#4a6383"/><stop offset="1" stop-color="#1c2738"/></linearGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f3f6"/><stop offset="1" stop-color="#868c96"/></linearGradient>
+ </defs>
+</svg>
+
+<main>
+<section class="stage" id="stage" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Featured cars. Use the left and right arrow keys to change car.">
+ <svg class="bg" id="bg" aria-hidden="true">
+  <defs>
+   <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f7f8"/><stop offset="1" stop-color="#e3e4e7"/></linearGradient>
+   <linearGradient id="flr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4d5d9"/><stop offset="1" stop-color="#bcbdc3"/></linearGradient>
+   <clipPath id="sc"><polygon id="c1"/><polygon id="c2"/></clipPath>
+  </defs>
+  <rect id="wallr" fill="url(#wall)"/>
+  <g id="sky" fill="#dcdde1"></g>
+  <rect id="flrr" fill="url(#flr)"/>
+  <g id="h1"><text id="t1" fill="#0e0f12"></text></g>
+  <polygon id="s1" class="acc"/>
+  <polygon id="s2" fill="#25272c"/>
+  <g clip-path="url(#sc)"><g id="h2"><text id="t2" fill="#ffffff"></text></g></g>
+ </svg>
+ <div class="cars" id="cars"></div>
+
+ <header class="tb">
+  <a class="logo" href="#home" aria-label="Sawaari"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2340e8"/><path d="M6.5 20.5c2.6-5.6 5.8-8.4 9.5-8.4s6.9 2.8 9.5 8.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="11" cy="21.5" r="2.6" fill="#ff5a1f"/><circle cx="21" cy="21.5" r="2.6" fill="#ff5a1f"/></svg>Sawaari</a>
+  <nav aria-label="Main"><a href="#lineup">All cars</a><a href="#why">Why Sawaari</a></nav>
+  <span class="sp"></span>
+  <button class="btn dark" id="bookTop" type="button">Book a test drive</button>
+ </header>
+
+ <button class="arr p" id="prev" type="button" aria-label="Previous car"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+ <button class="arr n" id="next" type="button" aria-label="Next car"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+
+ <div class="spec" id="spec" aria-live="polite" aria-atomic="true">
+  <div class="sh"><p class="cnt" id="cnt"></p><h1 class="sname" id="sname"></h1><p class="svar" id="svar"></p><p class="sprice" id="sprice"></p></div>
+  <dl class="sg" id="sg"></dl>
+  <button class="vb" id="vbtn" type="button">View details</button>
+ </div>
+</section>
+
+<section class="band" id="lineup">
+ <div class="wrap">
+  <div class="lhead">
+   <div><h2>All cars</h2><p class="note">Sample data: every car, price, seller and city on this page is made up for the prototype.</p></div>
+   <div class="chips" id="chips" role="group" aria-label="Body type"></div>
+  </div>
+  <div class="lgrid" id="lgrid"></div>
+ </div>
+</section>
+
+<section class="band why" id="why">
+ <div class="wrap">
+  <h2>Buying should feel simple</h2>
+  <div class="wgrid">
+   <div class="wi"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3M8.5 11h5"/></svg></div><h3>Real details up front</h3><p>Every listing shows kilometres, owner count, registration and insurance before you call anyone.</p></div>
+   <div class="wi"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12M6 9h12M9 4c6 0 6 9-1 9h-2l7 7"/></svg></div><h3>One clear price</h3><p>The price in lakh is the price on the card. EMI is worked out for you with your own down payment.</p></div>
+   <div class="wi"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.8 10.5c5.5-1.6 10.9-1.6 16.4 0M12 14.2V20.5"/></svg></div><h3>Drive before you decide</h3><p>Book a free test drive at the hub or at home. Pick a date and a slot, and that is it.</p></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="band foot">
+ <div class="wrap">
+  <a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#fff"/><path d="M6.5 20.5c2.6-5.6 5.8-8.4 9.5-8.4s6.9 2.8 9.5 8.4" fill="none" stroke="#2340e8" stroke-width="2.6" stroke-linecap="round"/><circle cx="11" cy="21.5" r="2.6" fill="#ff5a1f"/><circle cx="21" cy="21.5" r="2.6" fill="#ff5a1f"/></svg>Sawaari</a>
+  <p>A design prototype of a used-car showroom. The showroom, the detail view and the booking form all work on this page only.</p>
+ </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dTitle"><div id="dBody"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* acc = the colour of the diagonal stripe behind the car (chosen to stand out from the paint) */
+const CARS=[
+{id:'swift-2021',make:'Maruti Suzuki',model:'Swift',variant:'ZXi',year:2021,price:6.25,km:28400,fuel:'Petrol',tr:'Manual',city:'Mumbai',body:'hatch',color:'#c62f28',acc:'#2b59e6',colorName:'Solid Fire Red',owners:1,reg:'MH-02',ins:'Comprehensive, valid till Aug 2027',seller:'Sawaari hub, Andheri East',days:2,feat:['7-inch touchscreen with Android Auto','Push-button start','Rear parking camera','15-inch alloy wheels','Full service record at authorised workshop']},
+{id:'creta-2022',make:'Hyundai',model:'Creta',variant:'SX (O) 1.5 CRDi',year:2022,price:14.8,km:21000,fuel:'Diesel',tr:'Automatic',city:'Bengaluru',body:'suv',color:'#e6e9ee',acc:'#e2452c',colorName:'Polar White',owners:1,reg:'KA-03',ins:'Comprehensive, valid till Mar 2027',seller:'Sawaari hub, HSR Layout',days:5,feat:['Panoramic sunroof','Ventilated front seats','6 airbags','Wireless phone charger','Connected car features']},
+{id:'nexonev-2023',make:'Tata',model:'Nexon EV',variant:'Max XZ+ Lux',year:2023,price:15.9,km:14200,fuel:'Electric',tr:'Automatic',city:'Delhi',body:'csuv',color:'#1d6b74',acc:'#f2a516',colorName:'Intensi-Teal',owners:1,reg:'DL-8C',ins:'Zero depreciation, valid till Jan 2027',seller:'Owner, Dwarka',days:1,feat:['40.5 kWh battery with 8-year warranty','7.2 kW home charger included','Fast charging support','Electric sunroof','Ventilated front seats']},
+{id:'city-2020',make:'Honda',model:'City',variant:'VX CVT',year:2020,price:9.75,km:46500,fuel:'Petrol',tr:'Automatic',city:'Hyderabad',body:'sedan',color:'#9c2129',acc:'#8a93a6',colorName:'Radiant Red',owners:1,reg:'TS-09',ins:'Comprehensive, valid till Oct 2027',seller:'Sawaari hub, Kondapur',days:9,feat:['Electric sunroof','LED headlamps','Paddle shifters','Cruise control','Lane-watch camera']},
+{id:'xuv700-2022',make:'Mahindra',model:'XUV700',variant:'AX7 Diesel AT',year:2022,price:21.5,km:33800,fuel:'Diesel',tr:'Automatic',city:'Pune',body:'suv',color:'#202328',acc:'#ff5a1f',colorName:'Midnight Black',owners:1,reg:'MH-12',ins:'Zero depreciation, valid till Jun 2027',seller:'Sawaari hub, Baner',days:3,feat:['7 seats','Level 2 driver assist (ADAS)','Twin 10.25-inch screens','Panoramic sunroof','360-degree camera']},
+{id:'seltos-2021',make:'Kia',model:'Seltos',variant:'HTX 1.5',year:2021,price:12.4,km:39000,fuel:'Petrol',tr:'Manual',city:'Lucknow',body:'csuv',color:'#5a5f67',acc:'#e8b323',colorName:'Gravity Grey',owners:2,reg:'UP-32',ins:'Comprehensive, valid till Feb 2027',seller:'Owner, Gomti Nagar',days:12,feat:['LED headlamps','8-inch touchscreen','Rear AC vents','Cruise control','Both keys with remote']},
+{id:'baleno-2022',make:'Maruti Suzuki',model:'Baleno',variant:'Zeta AGS',year:2022,price:7.6,km:18900,fuel:'Petrol',tr:'Automatic',city:'Delhi',body:'hatch',color:'#1f4fa3',acc:'#f08a24',colorName:'Nexa Blue',owners:1,reg:'DL-3C',ins:'Comprehensive, valid till Sep 2027',seller:'Sawaari hub, Okhla',days:4,feat:['7-inch touchscreen','Rear parking camera','Automatic climate control','6 airbags','Extended warranty till Mar 2027']},
+{id:'innova-2019',make:'Toyota',model:'Innova Crysta',variant:'2.4 GX 8-seater',year:2019,price:16.75,km:78000,fuel:'Diesel',tr:'Manual',city:'Bengaluru',body:'mpv',color:'#6e5240',acc:'#1f8a70',colorName:'Avant-Garde Bronze',owners:1,reg:'KA-05',ins:'Comprehensive, valid till May 2027',seller:'Owner, Whitefield',days:7,feat:['8 seats','Rear AC with roof vents','Touchscreen with reverse camera','Toyota service record, 15 visits','New tyres fitted in 2026']},
+{id:'ertiga-2021',make:'Maruti Suzuki',model:'Ertiga',variant:'VXi CNG',year:2021,price:9.1,km:52300,fuel:'CNG',tr:'Manual',city:'Lucknow',body:'mpv',color:'#a4a8ae',acc:'#d63b32',colorName:'Splendid Silver',owners:1,reg:'UP-32',ins:'Comprehensive, valid till Dec 2027',seller:'Sawaari hub, Gomti Nagar',days:6,feat:['Factory-fitted CNG kit','7 seats','Roof-mounted rear AC vents','Steering audio controls','CNG cylinder tested in 2026']},
+{id:'punch-2023',make:'Tata',model:'Punch',variant:'Accomplished',year:2023,price:6.9,km:9800,fuel:'Petrol',tr:'Manual',city:'Mumbai',body:'csuv',color:'#ec6a2c',acc:'#2340e8',colorName:'Atomic Orange',owners:1,reg:'MH-03',ins:'Comprehensive, valid till Nov 2027',seller:'Sawaari hub, Andheri East',days:1,feat:['5-star adult safety rating (Global NCAP)','7-inch touchscreen','Cruise control','Rain-sensing wipers','Manufacturer warranty still running']},
+{id:'i20-2021',make:'Hyundai',model:'i20',variant:'Asta (O) IVT',year:2021,price:8.4,km:31200,fuel:'Petrol',tr:'Automatic',city:'Hyderabad',body:'hatch',color:'#26324d',acc:'#12a3b4',colorName:'Starry Night',owners:1,reg:'TS-08',ins:'Comprehensive, valid till Jul 2027',seller:'Owner, Gachibowli',days:10,feat:['Electric sunroof','Bose 7-speaker sound','10.25-inch touchscreen','Wireless phone charger','Ambient lighting']},
+{id:'slavia-2023',make:'Skoda',model:'Slavia',variant:'Style 1.5 TSI DSG',year:2023,price:15.2,km:12600,fuel:'Petrol',tr:'Automatic',city:'Pune',body:'sedan',color:'#3a3f47',acc:'#e6382f',colorName:'Carbon Steel',owners:1,reg:'MH-14',ins:'Zero depreciation, valid till Apr 2027',seller:'Sawaari hub, Baner',days:3,feat:['5-star safety rating (Global NCAP)','Ventilated front seats','Electric sunroof','Digital driver display','Manufacturer warranty still running']}
+];
+
+/* side-profile car shapes, front of the car on the right; wheels sit at y=140 */
+const BODY={
+ hatch:{n:'Hatchback',top:'M52,140 L50,112 Q50,100 60,96 L74,64 Q78,56 90,56 L222,56 Q238,56 250,66 L284,92 Q338,98 350,108 Q356,114 354,126 L352,140',gl:'M84,92 L92,66 Q95,62 102,62 L218,62 Q230,62 238,70 L262,92 Z',r:52,f:352,rx:114,fx:288,gt:62,gb:92,belt:96,pil:[176,108],dl:[176,108],hd:[182,112],mir:[262,92],hl:[326,101,20,7],tl:[50,102,7,12]},
+ sedan:{n:'Sedan',top:'M42,140 L40,116 Q40,104 52,100 L92,96 L124,64 Q130,58 142,58 L232,58 Q246,58 256,66 L290,92 Q344,98 356,108 Q362,114 360,126 L358,140',gl:'M108,94 L130,68 Q134,64 142,64 L228,64 Q238,64 246,70 L268,94 Z',r:42,f:358,rx:110,fx:292,gt:64,gb:94,belt:98,pil:[194,134],dl:[194,134],hd:[200,140],mir:[268,94],hl:[334,101,20,7],tl:[41,102,8,10]},
+ suv:{n:'SUV',top:'M46,140 L44,104 Q44,92 54,88 L62,50 Q64,42 74,42 L236,42 Q250,42 260,52 L290,84 Q340,90 352,100 Q358,106 357,120 L356,140',gl:'M72,82 L76,54 Q77,49 84,49 L232,49 Q242,49 250,57 L272,82 Z',r:46,f:356,rx:112,fx:290,gt:49,gb:82,belt:86,pil:[192,124],dl:[192,124],hd:[198,130],mir:[272,82],hl:[330,92,22,9],tl:[45,90,8,16],rail:[84,226,36],clad:1},
+ csuv:{n:'Compact SUV',top:'M56,140 L54,106 Q54,94 64,90 L76,52 Q79,46 88,46 L226,46 Q240,46 250,55 L280,86 Q332,92 344,102 Q350,108 348,122 L346,140',gl:'M84,84 L90,56 Q92,52 98,52 L222,52 Q232,52 240,60 L262,84 Z',r:56,f:346,rx:116,fx:286,gt:52,gb:84,belt:88,pil:[186,122],dl:[186,122],hd:[192,128],mir:[262,84],hl:[322,94,20,8],tl:[55,92,8,14],rail:[96,216,40],clad:1},
+ mpv:{n:'MPV',top:'M42,140 L40,104 Q40,92 50,88 L58,52 Q60,44 70,44 L240,44 Q256,44 266,54 L300,88 Q346,94 356,104 Q362,110 360,124 L358,140',gl:'M66,82 L70,56 Q72,50 80,50 L236,50 Q248,50 256,58 L280,82 Z',r:42,f:358,rx:108,fx:294,gt:50,gb:82,belt:86,pil:[204,140,96],dl:[204,140],hd:[210,146],mir:[280,82],hl:[336,96,20,8],tl:[41,90,8,16],rail:[76,230,38]}
+};
+const bodyKey=c=>c.body==='csuv'?'suv':c.body;
+const shade=(hex,amt)=>{const n=parseInt(hex.slice(1),16),t=amt<0?0:255,p=Math.abs(amt),ch=v=>Math.round(v+(t-v)*p);return '#'+((1<<24)+(ch(n>>16)<<16)+(ch(n>>8&255)<<8)+ch(n&255)).toString(16).slice(1)};
+const under=B=>`L${B.fx+29},140 A29,29 0 0 0 ${B.fx-29},140 L${B.rx+29},140 A29,29 0 0 0 ${B.rx-29},140 Z`;
+let uid=0;
+function carSVG(c){
+ const B=BODY[c.body],k='v'+(++uid),col=c.color,d=B.top+' '+under(B);
+ const dark=shade(col,-.45),lite=shade(col,.6);
+ const doorX=B.mir[0]-2,doorY=140-Math.sqrt(Math.max(0,841-(B.fx-doorX)**2))-3;
+ const wheel=x=>`<g transform="translate(${x},140)"><circle r="24" fill="#16171b"/><circle r="17.5" fill="#2b2d33"/><g class="wh"><circle r="14.5" fill="url(#rim)"/><circle r="11" fill="#2f323a"/>${[0,72,144,216,288].map(a=>`<path d="M-2.4,-3 L-1.3,-13 L1.3,-13 L2.4,-3 Z" fill="#d3d7de" transform="rotate(${a})"/>`).join('')}<circle r="4" fill="#9aa0aa"/></g></g>`;
+ const rail=B.rail?`<rect x="${B.rail[0]}" y="${B.rail[2]}" width="${B.rail[1]-B.rail[0]}" height="4" rx="2" fill="#1d1f24"/><rect x="${B.rail[0]+6}" y="${B.rail[2]+2}" width="4" height="8" fill="#1d1f24"/><rect x="${B.rail[1]-10}" y="${B.rail[2]+2}" width="4" height="8" fill="#1d1f24"/>`:'';
+ const clad=B.clad?`<path d="M${B.r},140 L${B.rx-29},140 A29,29 0 0 1 ${B.rx+29},140 L${B.fx-29},140 A29,29 0 0 1 ${B.fx+29},140 L${B.f},140" fill="none" stroke="#25272c" stroke-width="12" clip-path="url(#${k}b)"/>`:'';
+ return `<svg class="car" viewBox="0 0 400 180" role="img" aria-label="Drawing of a ${esc(c.colorName)} ${esc(c.make+' '+c.model)}">`+
+ `<defs><linearGradient id="${k}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(col,.35)}"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${shade(col,-.3)}"/></linearGradient>`+
+ `<clipPath id="${k}b"><path d="${d}"/></clipPath><clipPath id="${k}w"><path d="${B.gl}"/></clipPath></defs>`+
+ `<ellipse cx="${(B.r+B.f)/2}" cy="165" rx="${(B.f-B.r)/2+16}" ry="7" fill="#000" opacity=".25"/>${rail}`+
+ `<path d="${d}" fill="url(#${k}g)" stroke="${dark}" stroke-width="1.2"/>`+
+ `<rect x="0" y="117" width="400" height="30" fill="${dark}" opacity=".45" clip-path="url(#${k}b)"/>${clad}`+
+ `<path d="M${B.r+6},${B.belt} L${B.mir[0]+20},${B.belt}" stroke="${lite}" stroke-width="1.6" opacity=".75" fill="none"/>`+
+ `<path d="${B.gl}" fill="url(#glass)"/>`+
+ `<g clip-path="url(#${k}w)"><path d="M${B.pil[0]+18},${B.gt-4} h26 l-34,${B.gb-B.gt+8} h-26 Z" fill="#fff" opacity=".24"/></g>`+
+ B.pil.map(x=>`<rect x="${x-3}" y="${B.gt-2}" width="6" height="${B.gb-B.gt+3}" fill="#1b1d22"/>`).join('')+
+ B.dl.map(x=>`<path d="M${x},${B.gb+2} L${x+2},134" stroke="${dark}" stroke-width="1.3" fill="none"/>`).join('')+
+ `<path d="M${doorX},${B.gb+2} L${doorX-2},${doorY.toFixed(1)}" stroke="${dark}" stroke-width="1.3" fill="none"/>`+
+ B.hd.map(x=>`<rect x="${x}" y="${B.belt+8}" width="14" height="3.5" rx="1.75" fill="${dark}"/>`).join('')+
+ `<path d="M${B.mir[0]-4},${B.gb-1} l12,-5 q5,-1 6,3 l1,6 l-17,1 Z" fill="${shade(col,-.2)}" stroke="${dark}" stroke-width="1"/>`+
+ `<rect x="${B.hl[0]}" y="${B.hl[1]}" width="${B.hl[2]}" height="${B.hl[3]}" rx="3.5" fill="#fff4cf" stroke="${dark}" stroke-width="1"/>`+
+ `<rect x="${B.tl[0]}" y="${B.tl[1]}" width="${B.tl[2]}" height="${B.tl[3]}" rx="2" fill="#e0262f"/>`+
+ wheel(B.rx)+wheel(B.fx)+`</svg>`;
+}
+
+const ic={
+ pin:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11.5a7 7 0 1 0-14 0C5 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+ x:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ check:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ year:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v13H5zM5 10h14M9 4v4M15 4v4"/></svg>',
+ km:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg>',
+ fuel:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V5h8v15M4 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>',
+ gear:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>',
+ user:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>'
+};
+const lakh=p=>'₹'+(+p.toFixed(2))+' lakh';
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const kms=n=>n.toLocaleString('en-IN')+' km';
+const ownerTxt=n=>(['First','Second','Third','Fourth'][n-1]||n+'th')+' owner';
+const emi=(P,y)=>{const r=9.5/1200,f=(1+r)**(y*12);return P*r*f/(f-1)};
+const emiFrom=c=>Math.round(emi(c.price*1e5*.8,5)/10)*10;
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dayPlus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const nice=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const bookings=store.get('sawaari-show-bookings',[]);
+
+const stage=$('#stage'),carsEl=$('#cars'),spec=$('#spec'),dlg=$('#dlg'),dBody=$('#dBody'),toastEl=$('#toast');
+const bg=$('#bg'),t1=$('#t1'),t2=$('#t2'),h1=$('#h1'),h2=$('#h2');
+let list=CARS.slice(),idx=0,dir=1,filter='all',slots=[],rot=[],lastUser=0,inView=true,tt,geo={W:0,H:0},shift=0,raf=0;
+
+function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2400)}
+
+/* ---------- background drawing: wall, skyline, floor, stripes, giant model name ---------- */
+const carW=W=>W<=760?W*.8:Math.min(880,W*.58);
+function stripes(sh){
+ const {W,H}=geo,n=W<=760,sl=H*(n?.45:.6),w1=W*(n?.3:.17),gap=W*(n?.03:.02),w2=W*(n?.09:.055),x0=W*(n?.1:.3)+sh;
+ const P=(a,b)=>`${a+sl},0 ${b+sl},0 ${b},${H} ${a},${H}`;
+ const a=P(x0,x0+w1),b=P(x0+w1+gap,x0+w1+gap+w2);
+ $('#s1').setAttribute('points',a);$('#s2').setAttribute('points',b);
+ $('#c1').setAttribute('points',a);$('#c2').setAttribute('points',b);
+}
+function fit(){
+ const {W,H}=geo,cw=carW(W),ch=cw*.45,specH=spec.offsetHeight;
+ const carTop=H-specH-28-ch;
+ [t1,t2].forEach(t=>t.style.fontSize='100px');
+ const w100=t1.getComputedTextLength()||400;
+ const fs=Math.max(40,Math.min(W*.96/w100*100,H*.36,460));
+ let cy=carTop+ch*(W<=760?-.05:.2);cy=Math.max(cy,fs*.36+84);
+ [t1,t2].forEach(t=>{t.style.fontSize=fs+'px';t.setAttribute('x',W/2);t.setAttribute('y',cy+fs*.36)});
+}
+function drawBg(){
+ const W=stage.clientWidth,H=stage.clientHeight,specH=spec.offsetHeight;
+ geo={W,H};
+ stage.style.setProperty('--specH',specH+'px');
+ bg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const cw=carW(W),ground=H-specH-28-cw*.04,hz=ground-cw*.075;
+ const wr=$('#wallr');wr.setAttribute('width',W);wr.setAttribute('height',H);
+ const fr=$('#flrr');fr.setAttribute('x',0);fr.setAttribute('y',hz);fr.setAttribute('width',W);fr.setAttribute('height',H-hz);
+ let s=7,out='';const r=()=>(s=s*16807%2147483647)/2147483647;
+ for(let x=-10;x<W+10;){const w=26+r()*58,h=H*(.07+r()*.2);out+=`<rect x="${x|0}" y="${(hz-h)|0}" width="${w|0}" height="${(h+2)|0}"/>`;x+=w+2+r()*6}
+ $('#sky').innerHTML=out;
+ stripes(shift);fit();
+}
+function animStripes(){
+ cancelAnimationFrame(raf);
+ if(reduced){shift=0;stripes(0);return}
+ const from=dir*geo.W*.14,t0=performance.now();
+ const step=now=>{const p=Math.min(1,(now-t0)/800),e=1-(1-p)**3;shift=from*(1-e);stripes(shift);if(p<1)raf=requestAnimationFrame(step)};
+ raf=requestAnimationFrame(step);
+}
+function headline(text,animate){
+ [t1,t2].forEach(t=>t.textContent=text);fit();
+ if(!animate||reduced)return;
+ [h1,h2].forEach(g=>{g.style.transition='none';g.style.opacity='0';g.style.transform=`translateX(${dir*80}px)`;void g.getBoundingClientRect();g.style.transition='transform .85s cubic-bezier(.2,.75,.2,1),opacity .5s';g.style.opacity='1';g.style.transform='none'});
+}
+
+/* ---------- carousel ---------- */
+function buildSlots(){
+ carsEl.innerHTML=list.map((c,i)=>`<button class="slot" type="button" data-i="${i}" aria-label="${esc(c.year+' '+c.make+' '+c.model)}">${carSVG(c)}</button>`).join('');
+ slots=[...carsEl.children];rot=slots.map(()=>0);
+ slots.forEach(s=>{s.style.transition='none'});
+ place();void carsEl.offsetWidth;
+ slots.forEach(s=>{s.style.transition=''});
+}
+function place(){
+ const N=list.length,half=N/2;
+ slots.forEach((s,i)=>{
+  let o=((i-idx)%N+N)%N;
+  if(o>half)o-=N;else if(o===half&&N%2===0)o=dir>0?-half:half;
+  o=Math.max(-2,Math.min(2,o));
+  s.dataset.o=o;
+  s.tabIndex=o===0?0:-1;
+  s.setAttribute('aria-hidden',Math.abs(o)>1?'true':'false');
+ });
+}
+function specHTML(c){
+ return [['year',c.year,'Year'],['km',kms(c.km),'Driven'],['fuel',c.fuel,'Fuel'],['gear',c.tr,'Gearbox'],['user',ownerTxt(c.owners),'Owner'],['pin',c.city,'City']]
+  .map(([k,v,l])=>`<div>${ic[k]}<dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('');
+}
+function render(animate){
+ const c=list[idx];
+ stage.style.setProperty('--acc',c.acc);
+ place();
+ slots.forEach((s,i)=>{if(animate){rot[i]+=dir*540;s.style.setProperty('--r',rot[i])}});
+ $('#cnt').textContent=`Showroom · ${idx+1} of ${list.length}`;
+ $('#sname').textContent=`${c.year} ${c.make} ${c.model}`;
+ $('#svar').textContent=c.variant;
+ $('#sprice').innerHTML=`${lakh(c.price)}<small>EMI from ${inr(emiFrom(c))}/month</small>`;
+ $('#sg').innerHTML=specHTML(c);
+ headline(c.model.toUpperCase(),animate);
+ if(animate)animStripes();else{shift=0;stripes(0)}
+ requestAnimationFrame(()=>{const sh=spec.offsetHeight;if(String(sh)+'px'!==stage.style.getPropertyValue('--specH')){drawBg()}});
+}
+function go(i,d,auto){
+ const N=list.length;i=((i%N)+N)%N;
+ if(i===idx)return;
+ dir=d||(i>idx?1:-1);
+ if(!d&&Math.abs(i-idx)>N/2)dir=-dir;
+ idx=i;
+ if(!auto)lastUser=Date.now();
+ render(true);
+}
+
+/* swipe / drag on the stage */
+let sx=0,sy=0,moved=false,down=false;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button:not(.slot),a,.spec'))return;down=true;moved=false;sx=e.clientX;sy=e.clientY});
+stage.addEventListener('pointerup',e=>{
+ if(!down)return;down=false;
+ const dx=e.clientX-sx,dy=e.clientY-sy;
+ if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.3){moved=true;go(idx+(dx<0?1:-1),dx<0?1:-1)}
+});
+stage.addEventListener('pointercancel',()=>{down=false});
+carsEl.addEventListener('click',e=>{
+ if(moved){moved=false;return}
+ const s=e.target.closest('.slot');if(!s)return;
+ const i=+s.dataset.i;
+ if(i===idx)openCar(list[idx].id);else go(i,(+s.dataset.o)>0?1:-1);
+});
+$('#prev').addEventListener('click',()=>go(idx-1,-1));
+$('#next').addEventListener('click',()=>go(idx+1,1));
+$('#vbtn').addEventListener('click',()=>openCar(list[idx].id));
+$('#bookTop').addEventListener('click',()=>openCar(list[idx].id,true));
+stage.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'){e.preventDefault();go(idx+1,1)}
+ else if(e.key==='ArrowLeft'){e.preventDefault();go(idx-1,-1)}
+});
+
+/* the showroom moves on by itself until the visitor takes over */
+if(!reduced){
+ setInterval(()=>{
+  if(document.hidden||dlg.open||!inView||stage.matches(':hover')||stage.contains(document.activeElement)||Date.now()-lastUser<10000)return;
+  go(idx+1,1,true);
+ },5200);
+}
+const io=new IntersectionObserver(es=>{inView=es[0].isIntersecting},{threshold:.35});io.observe(stage);
+
+/* ---------- lineup ---------- */
+const FILTERS=[['all','All'],['hatch','Hatchback'],['sedan','Sedan'],['suv','SUV'],['mpv','MPV']];
+function drawChips(){$('#chips').innerHTML=FILTERS.map(([k,n])=>`<button class="chip" type="button" data-f="${k}" aria-pressed="${k===filter}">${n}</button>`).join('')}
+function drawLineup(){
+ $('#lgrid').innerHTML=list.map((c,i)=>`<button class="lc" type="button" data-id="${c.id}" style="--i:${i};--a:${c.acc}"><div class="lcs">${carSVG(c)}</div><div class="lcb"><b>${esc(c.year+' '+c.make+' '+c.model)}</b><span>${esc(c.variant)}</span><span>${kms(c.km)} · ${esc(c.fuel)} · ${esc(c.tr)}</span><span class="cy">${ic.pin}${esc(c.city)}</span><p class="pr">${lakh(c.price)}</p></div></button>`).join('');
+}
+function setFilter(f){
+ filter=f;
+ list=CARS.filter(c=>f==='all'||bodyKey(c)===f);
+ idx=0;dir=1;
+ drawChips();drawLineup();buildSlots();render(false);
+}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)setFilter(b.dataset.f)});
+$('#lgrid').addEventListener('click',e=>{
+ const b=e.target.closest('[data-id]');if(!b)return;
+ const i=list.findIndex(c=>c.id===b.dataset.id);
+ lastUser=Date.now();
+ if(i>=0){go(i,0);stage.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'})}
+});
+
+/* ---------- detail dialog + test drive form ---------- */
+let cur=null;
+const place2=c=>c.seller.startsWith('Sawaari')?c.seller.replace('Sawaari hub, ','')+' hub':"the seller's place, "+c.seller.split(', ')[1];
+function formHTML(c){
+ const slotsT=['10 am to 12 noon','12 noon to 2 pm','2 pm to 4 pm','4 pm to 6 pm'];
+ return `<h3>Book a test drive</h3><form id="bf" novalidate>`+
+ `<div class="fld"><label for="bName">Your name</label><input id="bName" autocomplete="name"><p class="err" id="eName"></p></div>`+
+ `<div class="fld"><label for="bPhone">Mobile number</label><div class="ph"><span>+91</span><input id="bPhone" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="10-digit number"></div><p class="err" id="ePhone"></p></div>`+
+ `<div class="two"><div class="fld"><label for="bDate">Date</label><input type="date" id="bDate" min="${dayPlus(0)}" max="${dayPlus(30)}" value="${dayPlus(1)}"><p class="err" id="eDate"></p></div>`+
+ `<div class="fld"><label for="bSlot">Time</label><select id="bSlot"><option value="">Pick a slot</option>${slotsT.map(s=>`<option>${s}</option>`).join('')}</select><p class="err" id="eSlot"></p></div></div>`+
+ `<fieldset class="where"><legend>Where</legend>`+
+ `<label class="opt"><input type="radio" name="bWhere" value="hub" checked><span><b>At ${esc(place2(c))}</b><small>The car is ready when you arrive</small></span></label>`+
+ `<label class="opt"><input type="radio" name="bWhere" value="home"><span><b>At my home</b><small>We bring the car to your door</small></span></label></fieldset>`+
+ `<div class="fld" id="addrF" hidden><label for="bAddr">Home address or pincode</label><input id="bAddr" autocomplete="street-address"><p class="err" id="eAddr"></p></div>`+
+ `<div class="fld"><label for="bMsg">Question for the seller (optional)</label><textarea id="bMsg" rows="2" placeholder="Is the price negotiable?"></textarea></div>`+
+ `<button class="btn org wide" type="submit">Book test drive</button><p class="fine">Prototype form: your details stay on this page and nothing is sent.</p></form>`;
+}
+function dlgHTML(c){
+ const facts=[['Year',c.year],['Kilometres',kms(c.km)],['Fuel',c.fuel],['Transmission',c.tr],['Owners',ownerTxt(c.owners)],['Registration',c.reg],['Body',BODY[c.body].n],['City',c.city]];
+ return `<div class="dtop"><div><p>${c.year} · ${esc(c.variant)}</p><h2 id="dTitle">${esc(c.make+' '+c.model)}</h2></div><button class="x" type="button" data-close aria-label="Close">${ic.x}</button></div>`+
+ `<div class="dgrid"><div><div class="dstage" style="--a:${c.acc}">${carSVG(c)}</div>`+
+ `<dl class="facts">${facts.map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>`+
+ `<h3 style="font-size:19px">Key features</h3><ul class="feats">${c.feat.map(f=>`<li>${ic.check}<span>${esc(f)}</span></li>`).join('')}</ul>`+
+ `<div class="sell"><span><b>Sold by</b> ${esc(c.seller)} · listed ${c.days===1?'yesterday':c.days+' days ago'}</span><span class="mut">Insurance: ${esc(c.ins)}</span></div></div>`+
+ `<div><div class="pbox"><p class="mut">Fixed price, RC transfer included</p><p class="big">${lakh(c.price)}</p>`+
+ `<div class="row"><label for="dp">Down payment</label><output id="dpo" for="dp"></output></div><input type="range" id="dp" min="10" max="60" step="5" value="20">`+
+ `<div class="row"><span>Loan tenure</span></div><div class="seg" role="radiogroup" aria-label="Loan tenure">${[3,4,5].map(y=>`<label><input type="radio" name="ten" value="${y}"${y===5?' checked':''}><span>${y} years</span></label>`).join('')}</div>`+
+ `<p class="emiv"><b id="emiV"></b> per month</p><p class="fine">Estimate at 9.5% yearly interest. The bank's offer may differ.</p></div>`+
+ `<div class="bbox" id="bbox">${formHTML(c)}</div></div></div>`;
+}
+function updEmi(){
+ if(!cur||!$('#dp'))return;
+ const dp=+$('#dp').value,y=+($('[name=ten]:checked')||{value:5}).value,P=cur.price*1e5;
+ $('#dpo').textContent=`${dp}% · ${inr(P*dp/100)}`;
+ $('#emiV').textContent=inr(emi(P*(1-dp/100),y));
+}
+function openCar(id,toForm){
+ const c=CARS.find(x=>x.id===id);if(!c)return;
+ cur=c;
+ dBody.innerHTML=dlgHTML(c);updEmi();
+ if(!dlg.open)dlg.showModal();
+ dlg.scrollTop=0;
+ try{if(location.hash!=='#car-'+id)history.replaceState(null,'','#car-'+id)}catch(e){}
+ if(toForm)setTimeout(()=>{const n=$('#bName');if(n){n.scrollIntoView({block:'center'});n.focus({preventScroll:true})}},60);
+}
+function submit(){
+ const v=id=>($('#'+id)||{value:''}).value.trim();
+ const err={};
+ if(v('bName').length<2)err.Name='Please enter your name.';
+ const ph=v('bPhone').replace(/\D/g,'').replace(/^(91|0)(?=\d{10}$)/,'');
+ if(!/^[6-9]\d{9}$/.test(ph))err.Phone='Enter a 10-digit mobile number starting with 6, 7, 8 or 9.';
+ const d=v('bDate');
+ if(!d)err.Date='Pick a date.';else if(d<dayPlus(0)||d>dayPlus(30))err.Date='Pick a date within the next 30 days.';
+ if(!v('bSlot'))err.Slot='Pick a time slot.';
+ const home=$('[name=bWhere]:checked').value==='home';
+ if(home&&v('bAddr').length<6)err.Addr='Add your address or pincode.';
+ ['Name','Phone','Date','Slot','Addr'].forEach(k=>{const e=$('#e'+k);if(e){e.textContent=err[k]||'';e.closest('.fld').classList.toggle('bad',!!err[k])}});
+ const first=Object.keys(err)[0];
+ if(first){$('#b'+first).focus();return}
+ const ref='SW-'+Math.floor(1000+Math.random()*9000);
+ bookings.push({id:cur.id,ref,date:d,slot:v('bSlot'),home,at:Date.now()});store.set('sawaari-show-bookings',bookings);
+ $('#bbox').innerHTML=`<div class="done" role="status"><div class="okc">${ic.check}</div><h3>Test drive booked</h3><p>${esc(nice(d))}, ${esc(v('bSlot'))}</p><p class="mut">${esc(home?'At your home':'At '+place2(cur))}</p><span class="ref">${ref}</span><p class="fine">This is a prototype, so no one was contacted.</p><div class="row2"><button class="btn ghost" type="button" data-again>Book another slot</button><button class="btn" type="button" data-close>Done</button></div></div>`;
+}
+dlg.addEventListener('click',e=>{
+ if(e.target===dlg){dlg.close();return}
+ const t=e.target.closest('[data-close],[data-again]');
+ if(!t)return;
+ if('close' in t.dataset)dlg.close();else $('#bbox').innerHTML=formHTML(cur);
+});
+dlg.addEventListener('input',e=>{
+ if(e.target.id==='dp'||e.target.name==='ten')updEmi();
+ if(e.target.name==='bWhere')$('#addrF').hidden=e.target.value!=='home';
+ const f=e.target.closest('.fld.bad');if(f){f.classList.remove('bad');const er=f.querySelector('.err');if(er)er.textContent=''}
+});
+dlg.addEventListener('change',e=>{if(e.target.name==='ten')updEmi();if(e.target.name==='bWhere')$('#addrF').hidden=e.target.value!=='home'});
+dlg.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='bf')submit()});
+dlg.addEventListener('close',()=>{cur=null;try{if(/^#car-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}catch(err){}});
+function route(){const m=location.hash.match(/^#car-([a-z0-9-]+)$/);if(m)openCar(m[1]);else if(dlg.open)dlg.close()}
+addEventListener('hashchange',route);
+
+/* ---------- boot ---------- */
+drawChips();drawLineup();buildSlots();
+drawBg();render(false);
+const ro=new ResizeObserver(()=>{drawBg()});ro.observe(stage);ro.observe(spec);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawBg()});
+route();
+}
+</script>
+</body>
+</html>
